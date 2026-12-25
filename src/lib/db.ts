@@ -1,13 +1,22 @@
-import mysql2 from "mysql2/promise";
+import { Pool } from "pg";
 
-const db = 
-    mysql2.createPool({
-    host: process.env.DB_HOST || "127.0.0.1",
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || "inventaris",
+const globalForDb = globalThis as unknown as {
+  pgPool?: Pool;
+};
 
-    });
+const connectionString = process.env.DATABASE_URL;
 
-export default db;
+if (!connectionString) {
+  throw new Error("DATABASE_URL belum di-set di .env.local");
+}
+
+export const db =
+  globalForDb.pgPool ??
+  new Pool({
+    connectionString,
+    ssl: { rejectUnauthorized: false },
+  });
+
+if (process.env.NODE_ENV !== "production") {
+  globalForDb.pgPool = db;
+}
