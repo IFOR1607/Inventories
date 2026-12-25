@@ -1,8 +1,8 @@
 import Link from "next/link";
 import style from "./dashboard.module.css";
-import CardAnalytics from "../components/card_analytics/cardAnalytics";
-import CrudTable from "../components/crud_table/crudTable";
-import SidebarMenu from "../components/sidebar/sidebarMenu";
+import CardAnalytics from "../components/admin/card_analytics/cardAnalytics";
+import CrudTable from "../components/admin/crud_table/crudTable";
+import SidebarMenu from "../components/admin/sidebar/sidebarMenu";
 export default function dashboardPage() {
   return (
     <div className={style.container}>

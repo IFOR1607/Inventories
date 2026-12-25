@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import style from "./crud_table.module.css";
-import { getProductStatus } from "../../../lib/productStatus";
+import { getProductStatus } from "../../../../lib/productStatus";
 import ProductModal, { ProductItem } from "../product_modal/productModal";
 
 function formatRupiah(value?: number | string | null) {

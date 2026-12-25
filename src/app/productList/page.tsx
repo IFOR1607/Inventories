@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import style from "./productList.module.css";
-import Sidebar from "../components/sidebar/sidebarMenu";
+import Sidebar from "../components/admin/sidebar/sidebarMenu";
 
 type Product = {
   id: number;
