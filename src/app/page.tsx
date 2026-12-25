@@ -13,7 +13,7 @@ type ProductRow = {
 };
 
 const NAMA_TOKO = "VoltStore";
-const PEMBUAT = "Nama Kamu";
+const PEMBUAT = "Muhammad Rofi Nurzihad";
 
 const menu = [["Beranda", "#beranda"], ["Kategori", "#kategori"], ["Produk", "#produk"], ["Promo", "#promo"], ["Kontak", "#kontak"]];
 
@@ -65,6 +65,15 @@ const footerInfo = [
 
 const rupiah = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
+function getProductMeta(id: number) {
+  const ratings = ["4.8", "4.9", "5.0", "4.7", "4.9", "4.8"];
+  const solds = [18, 42, 120, 64, 95, 31];
+  return {
+    rating: ratings[id % ratings.length],
+    sold: solds[id % solds.length],
+  };
+}
+
 export default function Home() {
   const [categories, setCategories] = useState<CategoryRow[]>([]);
   const [products, setProducts] = useState<ProductRow[]>([]);
@@ -103,7 +112,14 @@ export default function Home() {
   const filtered = selectedCategory === "Semua" ? products : products.filter((p) => p.category === selectedCategory);
   const featured = products[0] ?? null;
   const tambah = (p: ProductRow) =>
-    addToCart({ id: String(p.id), nama: p.name, harga: Number(p.price ?? 0), varian: p.category });
+      addToCart({
+        id: String(p.id),
+        nama: p.name,
+        harga: Number(p.price ?? 0),
+        varian: p.category,
+        gambar: p.image_url ?? undefined,
+        maxStock: Number(p.stock ?? 0),
+      });
 
   return (
     <div className={styles.page} id="beranda">
@@ -161,8 +177,9 @@ export default function Home() {
             {loadingProducts ? <p className={styles.stateText}>Memuat produk...</p>
               : filtered.length === 0 ? <p className={styles.stateText}>Belum ada produk di kategori ini.</p>
               : filtered.map((p) => {
-                  const stock = Number(p.stock ?? 0);
+const stock = Number(p.stock ?? 0);
                   const badge = stock <= 0 ? styles.stockDanger : stock <= 10 ? styles.stockWarning : styles.stockSafe;
+                  const meta = getProductMeta(p.id);
                   return (
                     <article key={p.id} className={styles.product}>
                       <div className={styles.productImg}>
@@ -175,9 +192,27 @@ export default function Home() {
                           {stock <= 0 ? "Habis" : stock <= 10 ? `Sisa ${stock}` : "Tersedia"}
                         </span>
                       </div>
-                      <span className={styles.productCat}>{p.category}</span>
+
+                      <div className={styles.productTopMeta}>
+                        <span className={styles.productCat}>{p.category}</span>
+                        <span className={styles.productRating}>
+                          <span className={styles.star}>★</span> {meta.rating}
+                        </span>
+                      </div>
+
                       <h3>{p.name}</h3>
-                      <strong className={styles.productPrice}>{rupiah(Number(p.price ?? 0))}</strong>
+
+                      <div className={styles.productPriceRow}>
+                        <strong className={styles.productPrice}>{rupiah(Number(p.price ?? 0))}</strong>
+                      </div>
+
+                      <div className={styles.productSubMeta}>
+                        <span className={stock <= 0 ? styles.stockTextOut : stock <= 10 ? styles.stockTextLow : undefined}>
+                          {stock <= 0 ? "Stok habis" : `Stok: ${stock}`}
+                        </span>
+                        <span>• {meta.sold} terjual</span>
+                      </div>
+
                       <button type="button" className={styles.button} disabled={stock <= 0} onClick={() => tambah(p)}>
                         {stock <= 0 ? "Stok habis" : "+ Keranjang"}
                       </button>

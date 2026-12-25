@@ -32,7 +32,7 @@
 .stateText { grid-column: 1 / -1; color: var(--muted); }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
 .product { display: flex; flex-direction: column; gap: 8px; padding: 14px !important; transition: transform .25s, border-color .25s; }
-.productImg { position: relative; height: 190px; overflow: hidden; border-radius: 12px; background: #222a37; }
+.productImg { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 12px; background: #222a37; }
 .productImg img { transition: transform .5s; }
 .product:hover img { transform: scale(1.08); }
 .fallbackImg { height: 100%; padding: 46px !important; color: var(--muted); }
@@ -58,3 +58,60 @@
 @keyframes pop { 50% { scale: 1.18; } }
 @keyframes reveal { from { opacity: 0; translate: 0 32px; } }
 @media (prefers-reduced-motion: reduce) { .page * { animation: none !important; transition: none !important; } }
+
+/* ===== Printilan Kartu Produk (Rating, Stok, Terjual) ===== */
+.productTopMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px !important;
+}
+
+.productTopMeta .productCat {
+  margin-top: 0 !important;
+}
+
+.productRating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.star {
+  color: #f59e0b;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.productPriceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.productSubMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px !important;
+}
+
+.stockTextLow {
+  color: #f5b942;
+  font-weight: 700;
+}
+
+.stockTextOut {
+  color: #f87171;
+  font-weight: 700;
+}

@@ -4,10 +4,11 @@ import { useSyncExternalStore } from "react";
 export type CartItem = {
   id: string;
   nama: string;
-  harga: number;        // harga setelah diskon
-  hargaAsli?: number;   // isi jika ada diskon
+  harga: number; // harga setelah diskon
+  hargaAsli?: number; // isi jika ada diskon
   varian?: string;
   gambar?: string;
+  maxStock?: number; // batas maksimal sesuai stok database
   qty: number;
 };
 
@@ -19,7 +20,7 @@ const listeners = new Set<() => void>();
 function read(): CartItem[] {
   if (cache) return cache;
   try {
-    cache = JSON.parse(localStorage.getItem(KEY) || "[]") as CartItem[];
+    cache = JSON.parse(sessionStorage.getItem(KEY) || "[]") as CartItem[];
   } catch {
     cache = [];
   }
@@ -28,27 +29,45 @@ function read(): CartItem[] {
 
 function write(items: CartItem[]) {
   cache = items;
-  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(items));
+  } catch {}
   listeners.forEach((l) => l());
 }
 
 function subscribe(l: () => void) {
   listeners.add(l);
-  return () => { listeners.delete(l); };
+  return () => {
+    listeners.delete(l);
+  };
 }
 
 export function addToCart(item: Omit<CartItem, "qty">) {
   const items = read();
+  const limit = item.maxStock ?? Infinity;
+  if (limit <= 0) return;
+
   write(
     items.some((i) => i.id === item.id)
-      ? items.map((i) => (i.id === item.id ? { ...i, qty: i.qty + 1 } : i))
+      ? items.map((i) =>
+          i.id === item.id ? { ...i, qty: Math.min(i.qty + 1, limit) } : i
+        )
       : [...items, { ...item, qty: 1 }]
   );
 }
 
 export const setQty = (id: string, qty: number) =>
-  write(read().map((i) => (i.id === id ? { ...i, qty: Math.max(1, qty) } : i)));
-export const removeItem = (id: string) => write(read().filter((i) => i.id !== id));
+  write(
+    read().map((i) => {
+      if (i.id !== id) return i;
+      const limit = i.maxStock ?? Infinity;
+      return { ...i, qty: Math.max(1, Math.min(qty, limit)) };
+    })
+  );
+
+export const removeItem = (id: string) =>
+  write(read().filter((i) => i.id !== id));
+
 export const clearCart = () => write([]);
 
 export function useCart() {
