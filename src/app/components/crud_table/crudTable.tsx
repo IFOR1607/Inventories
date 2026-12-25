@@ -3,18 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import style from "./crud_table.module.css";
 import { getProductStatus } from "../../../lib/productStatus";
-
-type Product = {
-  id: number;
-  name: string;
-  sku: string;
-  category: string;
-  stock: number;
-  price?: number | string | null;
-  cost_price?: number | string | null;
-  updated_at?: string | null;
-  created_at?: string | null;
-};
+import ProductModal, { ProductItem } from "../product_modal/productModal";
 
 function formatRupiah(value?: number | string | null) {
   const num = Number(value ?? 0);
@@ -34,9 +23,27 @@ function formatTanggal(value?: string | null) {
 }
 
 export default function CrudTables() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<ProductItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<"add" | "edit">("add");
+  const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(
+    null
+  );
+
+  function openAddModal() {
+    setModalMode("add");
+    setSelectedProduct(null);
+    setIsModalOpen(true);
+  }
+
+  function openEditModal(item: ProductItem) {
+    setModalMode("edit");
+    setSelectedProduct(item);
+    setIsModalOpen(true);
+  }
 
   const loadProducts = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -70,6 +77,16 @@ export default function CrudTables() {
     return style.statusDanger;
   }
 
+  const filteredProducts = products.filter((item) => {
+    const keyword = searchQuery.trim().toLowerCase();
+    if (!keyword) return true;
+    return (
+      item.name.toLowerCase().includes(keyword) ||
+      item.sku.toLowerCase().includes(keyword) ||
+      item.category.toLowerCase().includes(keyword)
+    );
+  });
+
   return (
     <main>
       <div className={style.container}>
@@ -78,13 +95,36 @@ export default function CrudTables() {
             <h1>INVENTORY</h1>
             <span>Pemantauan stok & aksi cepat</span>
           </div>
-          <button
-            type="button"
-            className={style.btnAdd}
-            onClick={() => setIsAddOpen(true)}
-          >
-            + Tambah Barang
-          </button>
+
+          <div className={style.headerActions}>
+            <div className={style.searchWrapper}>
+              <input
+                type="text"
+                className={style.searchInput}
+                placeholder="Cari nama, SKU, atau kategori..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className={style.clearBtn}
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Hapus pencarian"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className={style.btnAdd}
+              onClick={openAddModal}
+            >
+              + Tambah Barang
+            </button>
+          </div>
         </div>
 
         <div className={style.ContainerTable}>
@@ -107,12 +147,16 @@ export default function CrudTables() {
                 <div className={style.rowTable}>
                   <div>Memuat data...</div>
                 </div>
-              ) : products.length === 0 ? (
+              ) : filteredProducts.length === 0 ? (
                 <div className={style.rowTable}>
-                  <div>Belum ada data produk.</div>
+                  <div>
+                    {searchQuery
+                      ? `Tidak ada produk yang cocok dengan "${searchQuery}".`
+                      : "Belum ada data produk."}
+                  </div>
                 </div>
               ) : (
-                products.map((item) => {
+                filteredProducts.map((item) => {
                   const stock = Number(item.stock ?? 0);
                   const costPrice = Number(item.cost_price ?? 0);
                   const price = Number(item.price ?? 0);
@@ -141,7 +185,11 @@ export default function CrudTables() {
                         {formatTanggal(item.updated_at ?? item.created_at)}
                       </div>
                       <div className={style.actionGroup}>
-                        <button type="button" className={style.btnEdit}>
+                        <button
+                          type="button"
+                          className={style.btnEdit}
+                          onClick={() => openEditModal(item)}
+                        >
                           Edit
                         </button>
                       </div>
@@ -153,14 +201,13 @@ export default function CrudTables() {
           </div>
         </div>
 
-        {isAddOpen && (
-          <div>
-            {/* Modal / form tambah barang taruh di sini */}
-            <button type="button" onClick={() => setIsAddOpen(false)}>
-              Tutup
-            </button>
-          </div>
-        )}
+        <ProductModal
+          isOpen={isModalOpen}
+          mode={modalMode}
+          initialData={selectedProduct}
+          onClose={() => setIsModalOpen(false)}
+          onSuccess={() => loadProducts()}
+        />
       </div>
     </main>
   );
